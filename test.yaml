@@ -1,0 +1,6 @@
+---
+- name: test facts
+  hosts: app1
+  tasks:
+  - debug:
+      var: ansible_facts

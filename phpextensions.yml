@@ -1,0 +1,14 @@
+- name: update apt cache
+  apt:
+    update_cache: yes
+
+- name: Add PHP PPA
+  apt_repository:
+    repo: 'ppa:ondrej/php'
+    state: present
+
+- name: Install PHP 8.2 and extensions
+  apt:
+    name:
+      - libapache2-mod-php8.3
+    state: present

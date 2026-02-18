@@ -1,0 +1,36 @@
+
+- name: Copy /etc/hosts file to all web servers
+  hosts: dbservers
+  tasks:
+
+  - name: Install mysql servers
+    include_role:
+      name: mysql
+    vars:
+      mysql_bind_address: '0.0.0.0'
+      mysql_databases:
+      - name: my_db
+        collation: utf8_general_ci
+        encoding: utf8
+
+      # Users.
+      mysql_users:
+      - name: host_user
+        host: '%'
+        password: root
+        priv: '*.*:ALL'
+
+  - name: Install phpmyadmin
+    include_role:
+      name: phpmyadmin
+
+  - name: include additional tasks for phpmyadmin
+    include_tasks: phpextensions.yml
+
+  - name: includ tasks of session directory configuration
+    include_tasks: phpmyadmin-session.yml
+    vars:
+      php_version: "8.3"
+      php_ini_path: "/etc/php/{{ php_version }}/apache2/php.ini"
+      php_session_path: "/var/lib/php/sessions"
+

@@ -1,0 +1,15 @@
+
+- name: Copy /etc/hosts file to all web servers
+  hosts: all
+  become: true
+  gather_facts: true
+  tasks:
+  - name: set hostname for all hosts
+    hostname:
+      name: "{{ inventory_hostname }}.example.com"
+
+  - name: Copy /etc/hosts file
+    template:
+      src: template/hosts.j2
+      dest: /etc/hosts
+    tags: hosts

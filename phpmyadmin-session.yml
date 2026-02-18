@@ -1,0 +1,26 @@
+- name: Ensure session directory exists
+  file:
+    path: "{{ php_session_path }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: "0700"
+
+- name: Set session.save_path
+  lineinfile:
+    path: "{{ php_ini_path }}"
+    regexp: '^session.save_path'
+    line: 'session.save_path = "{{ php_session_path }}"'
+    backup: yes
+
+- name: Ensure open_basedir contains session directory
+  lineinfile:
+    path: "{{ php_ini_path }}"
+    regexp: '^open_basedir'
+    line: 'open_basedir = /usr/share/phpmyadmin/:/usr/share/doc/phpmyadmin/:/etc/phpmyadmin/:/var/lib/phpmyadmin/:/usr/share/php/:/usr/share/javascript/:{{ php_session_path }}/'
+    backup: yes
+
+- name: Restart Apache
+  service:
+    name: apache2
+    state: restarted

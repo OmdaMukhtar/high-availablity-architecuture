@@ -1,0 +1,30 @@
+---
+- name: Deploy and provision HAProxy load balancer
+  hosts: balancers
+  vars:
+    allowed_admin_ip: 192.168.0.101
+    haproxy_backend_name: 'web_backend'
+    haproxy_backend_servers:
+      - name: web1
+        address: 192.168.0.191:80
+      - name: web2
+        address: 192.168.0.192:80
+
+    haproxy_frontend_options:
+      - "acl is_pma path_beg /phpmyadmin"
+      - "acl allowed_admin src {{ allowed_admin_ip }}"
+      - "http-request deny if is_pma !allowed_admin"
+      - "use_backend pma_backend if is_pma"
+
+    haproxy_extra_configs: |
+      backend pma_backend
+          mode http
+          balance roundrobin
+          option forwardfor
+          option httpchk GET /phpmyadmin/
+          cookie SERVERID insert indirect nocache
+          server db1 192.168.0.193:80 cookie db1 check
+          server db2 192.168.0.194:80 cookie db2 check
+  roles:
+  - haproxy
+

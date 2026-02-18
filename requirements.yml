@@ -1,0 +1,12 @@
+roles:
+- name: haproxy
+  src: geerlingguy.haproxy
+- name: mysql
+  src: geerlingguy.mysql
+- name: phpmyadmin
+  src: geerlingguy.phpmyadmin
+
+collections:
+  - community.general
+  - ansible.posix
+  - community.mysql

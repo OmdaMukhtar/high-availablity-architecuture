@@ -1,0 +1,31 @@
+
+- name: Deploy and provision web site
+  hosts: webservers
+  tasks:
+  - name: Ensure apache2 is installed
+    apt:
+      name: apache2
+      state: present
+      update_cache: yes
+
+  - name: Start and enable Apache service
+    service:
+      name: apache2
+      state: started
+      enabled: yes
+
+  - name: Enable Firewall for HTTP and HTTPS
+    ufw:
+      rule: allow
+      name: "{{ item }}"
+    loop:
+      - 'Apache Full'
+
+  - name: Copy website files
+    template:
+      src: template/index.html.j2
+      dest: /var/www/html/index.html
+      owner: www-data
+      group: www-data
+      mode: '0755'
+
